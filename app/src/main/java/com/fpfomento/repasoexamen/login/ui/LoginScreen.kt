@@ -13,7 +13,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,23 +30,44 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.fpfomento.repasoexamen.R
 
 @Composable
-fun LoginScreen(viewModel: LoginViewModel = hiltViewModel()) {
-
+fun LoginScreen(
+    viewModel: LoginViewModel = hiltViewModel(),
+    onNavigateToMain: () -> Unit
+) {
     val state by viewModel.loginState.collectAsState()
+    val snackbarHostState = remember { SnackbarHostState() }
 
-    LoginContent(state) { user, password ->
+    LaunchedEffect(Unit) {
+        viewModel.navigateToMain.collect {
+            onNavigateToMain()
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        viewModel.snackbarMessage.collect { message ->
+            snackbarHostState.showSnackbar(message)
+        }
+    }
+
+    LoginContent(state, snackbarHostState) { user, password ->
         viewModel.onLoginChanged(user, password)
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LoginContent(state: LoginState, onLoginChanged: (String, String) -> Unit) {
+fun LoginContent(
+    state: LoginState,
+    snackbarHostState: SnackbarHostState,
+    onLoginChanged: (String, String) -> Unit
+) {
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { TopAppBarTitle() })
-        }) { padding ->
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) }
+    ) { padding ->
         Box(
             modifier = Modifier
                 .padding(padding)

@@ -1,6 +1,5 @@
 package com.fpfomento.repasoexamen
 
-import com.fpfomento.repasoexamen.login.ui.LoginScreen
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -12,6 +11,8 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.fpfomento.repasoexamen.login.ui.LoginScreen
+import com.fpfomento.repasoexamen.main.ui.MainScreen
 import com.fpfomento.repasoexamen.ui.theme.RepasoExamenTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -30,7 +31,16 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.padding(innerPadding)
                     ) {
                         composable("login") {
-                            LoginScreen()
+                            LoginScreen(
+                                onNavigateToMain = {
+                                    navController.navigate("main") {
+                                        popUpTo("login") { inclusive = true }
+                                    }
+                                }
+                            )
+                        }
+                        composable("main") {
+                            MainScreen()
                         }
                     }
                 }
