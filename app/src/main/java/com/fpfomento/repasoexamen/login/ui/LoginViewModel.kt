@@ -47,14 +47,14 @@ class LoginViewModel @Inject constructor(
 
     fun onLoginChanged(email: String, password: String) {
         Log.d("LoginViewModel", "onLoginChanged: $email, $password")
-        loginUserUseCase(email, password)
-        _loginState.value = _loginState.value.copy(
-            permissionsList = listOf(
-                "Write",
-                "Read"
-            )
-        )
         viewModelScope.launch {
+            loginUserUseCase(email, password)
+            _loginState.value = _loginState.value.copy(
+                permissionsList = listOf(
+                    "Write",
+                    "Read"
+                )
+            )
             _navigateToMain.emit(Unit)
         }
     }

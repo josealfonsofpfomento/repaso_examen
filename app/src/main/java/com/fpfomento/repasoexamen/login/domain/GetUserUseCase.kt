@@ -9,4 +9,12 @@ class GetUserUseCase @Inject constructor(
     operator fun invoke(): Pair<String, String>? {
         return userRepository.getUser()
     }
+
+    suspend fun fromRoom(): Pair<String, String>? {
+        return userRepository.getUserRoom()
+    }
+
+    fun fromSQLite(): Pair<String, String>? {
+        return userRepository.getUserSQLite()
+    }
 }
